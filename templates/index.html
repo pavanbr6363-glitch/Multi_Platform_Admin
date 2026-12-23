@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Platform Admin & Version Control</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f5f6;
+            color: #2c2c2c;
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            background-color: #6b1d3a;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: auto;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border-top: 4px solid #6b1d3a;
+        }
+        h2 {
+            margin-top: 0;
+            color: #6b1d3a;
+        }
+        .bar-bg {
+            background: #e9e0e3;
+            border-radius: 6px;
+            height: 14px;
+            width: 100%;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            background: #6b1d3a;
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s;
+        }
+        pre {
+            background: #f4eef0;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+        button {
+            background-color: #6b1d3a;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #52142b;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Multi-Platform System Administration & Project Version Control</h1>
+    <p>Live System Monitor & Git Repository Dashboard</p>
+</header>
+
+<div class="container">
+    <!-- System Info Card -->
+    <div class="card">
+        <h2>System Administration</h2>
+        <p><strong>Operating System:</strong> <span id="os">Loading...</span></p>
+        <p><strong>Architecture:</strong> <span id="machine">Loading...</span></p>
+
+        <p><strong>CPU Usage:</strong> <span id="cpu-text">0%</span></p>
+        <div class="bar-bg"><div id="cpu-bar" class="bar-fill"></div></div>
+
+        <p><strong>RAM Usage:</strong> <span id="ram-text">0%</span></p>
+        <div class="bar-bg"><div id="ram-bar" class="bar-fill"></div></div>
+
+        <p><strong>Disk Usage:</strong> <span id="disk-text">0%</span></p>
+        <div class="bar-bg"><div id="disk-bar" class="bar-fill"></div></div>
+    </div>
+
+    <!-- Git Info Card -->
+    <div class="card">
+        <h2>Project Version Control (Git)</h2>
+        <p><strong>Current Branch:</strong> <span id="branch">Loading...</span></p>
+        <p><strong>Modified Files Status:</strong></p>
+        <pre id="status">Loading...</pre>
+        <p><strong>Recent Commits:</strong></p>
+        <pre id="commits">Loading...</pre>
+        <button onclick="loadData()">Refresh Now</button>
+    </div>
+</div>
+
+<script>
+    async function loadData() {
+        const response = await fetch('/api/data');
+        const data = await response.json();
+
+        document.getElementById('os').innerText = data.system.os;
+        document.getElementById('machine').innerText = data.system.machine;
+
+        document.getElementById('cpu-text').innerText = data.system.cpu + '%';
+        document.getElementById('cpu-bar').style.width = data.system.cpu + '%';
+
+        document.getElementById('ram-text').innerText = data.system.ram + '%';
+        document.getElementById('ram-bar').style.width = data.system.ram + '%';
+
+        document.getElementById('disk-text').innerText = data.system.disk + '%';
+        document.getElementById('disk-bar').style.width = data.system.disk + '%';
+
+        document.getElementById('branch').innerText = data.git.branch;
+        document.getElementById('status').innerText = data.git.status;
+        document.getElementById('commits').innerText = data.git.commits;
+    }
+
+    loadData();
+    setInterval(loadData, 3000);
+</script>
+
+</body>
+</html>
