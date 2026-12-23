@@ -22,9 +22,9 @@
         }
         .container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
             gap: 20px;
-            max-width: 1000px;
+            max-width: 1050px;
             margin: auto;
         }
         .card {
@@ -59,17 +59,45 @@
             overflow-x: auto;
             font-size: 13px;
         }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            color: #6b1d3a;
+            background-color: #f8f5f6;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
         button {
             background-color: #6b1d3a;
             color: white;
             border: none;
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 6px;
             cursor: pointer;
-            margin-top: 10px;
+            margin-top: 6px;
         }
         button:hover {
             background-color: #52142b;
+        }
+        #action-msg {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #6b1d3a;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -77,11 +105,11 @@
 
 <header>
     <h1>Multi-Platform System Administration & Project Version Control</h1>
-    <p>Live System Monitor & Git Repository Dashboard</p>
+    <p>Live System Monitor, Process Tracker & Interactive Git Dashboard</p>
 </header>
 
 <div class="container">
-    <!-- System Info Card -->
+    <!-- Card 1: System Info -->
     <div class="card">
         <h2>System Administration</h2>
         <p><strong>Operating System:</strong> <span id="os">Loading...</span></p>
@@ -97,7 +125,7 @@
         <div class="bar-bg"><div id="disk-bar" class="bar-fill"></div></div>
     </div>
 
-    <!-- Git Info Card -->
+    <!-- Card 2: Git Info -->
     <div class="card">
         <h2>Project Version Control (Git)</h2>
         <p><strong>Current Branch:</strong> <span id="branch">Loading...</span></p>
@@ -106,6 +134,40 @@
         <p><strong>Recent Commits:</strong></p>
         <pre id="commits">Loading...</pre>
         <button onclick="loadData()">Refresh Now</button>
+    </div>
+
+    <!-- Card 3: Top Running Processes -->
+    <div class="card">
+        <h2>Top 5 Running Processes (RAM)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>PID</th>
+                    <th>Process Name</th>
+                    <th>RAM %</th>
+                </tr>
+            </thead>
+            <tbody id="process-list">
+                <tr><td colspan="3">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Card 4: Interactive Git Actions -->
+    <div class="card">
+        <h2>Quick Git Actions</h2>
+
+        <label><strong>Commit Current Changes:</strong></label>
+        <input type="text" id="commit-msg" placeholder="e.g., Added process monitor feature">
+        <button onclick="commitChanges()">Stage & Commit</button>
+
+        <hr style="margin: 18px 0; border: 0; border-top: 1px solid #eee;">
+
+        <label><strong>Create & Switch to New Branch:</strong></label>
+        <input type="text" id="branch-name" placeholder="e.g., feature-demo">
+        <button onclick="createBranch()">Create Branch</button>
+
+        <div id="action-msg"></div>
     </div>
 </div>
 
@@ -129,6 +191,37 @@
         document.getElementById('branch').innerText = data.git.branch;
         document.getElementById('status').innerText = data.git.status;
         document.getElementById('commits').innerText = data.git.commits;
+
+        const tbody = document.getElementById('process-list');
+        tbody.innerHTML = data.system.processes.map(p =>
+            `<tr><td>${p.pid}</td><td>${p.name}</td><td>${p.memory}%</td></tr>`
+        ).join('');
+    }
+
+    async function commitChanges() {
+        const msgInput = document.getElementById('commit-msg');
+        const res = await fetch('/api/git/commit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: msgInput.value })
+        });
+        const data = await res.json();
+        document.getElementById('action-msg').innerText = data.output;
+        if (data.success) msgInput.value = '';
+        loadData();
+    }
+
+    async function createBranch() {
+        const branchInput = document.getElementById('branch-name');
+        const res = await fetch('/api/git/branch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ branch: branchInput.value })
+        });
+        const data = await res.json();
+        document.getElementById('action-msg').innerText = data.output;
+        if (data.success) branchInput.value = '';
+        loadData();
     }
 
     loadData();
